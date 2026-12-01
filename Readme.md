@@ -6,6 +6,7 @@ This repository contains my solutions to Advent of Code
 - ❌ 2023
 - 💀 2024
 - ⌛ 2025
+- ⌛ 2026
 
 > - ✅ Completed
 > - ❌ Not Participated

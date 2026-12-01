@@ -1,19 +1,16 @@
+import org.jetbrains.kotlin.gradle.dsl.KotlinJvmProjectExtension
+
 plugins {
-    kotlin("jvm") version "2.2.20"
+    alias(libs.plugins.kotlin.jvm) apply false
 }
 
-group = "de.joker"
-version = "1.0-SNAPSHOT"
+subprojects {
+    group = "de.joker"
+    version = "1.0-SNAPSHOT"
 
-repositories {
-    mavenCentral()
-}
-
-dependencies {
-    implementation("com.github.ajalt.mordant:mordant:3.0.2")
-    implementation("com.github.ajalt.mordant:mordant-coroutines:3.0.2")
-}
-
-kotlin {
-    jvmToolchain(21)
+    plugins.withId("org.jetbrains.kotlin.jvm") {
+        extensions.configure<KotlinJvmProjectExtension> {
+            jvmToolchain(21)
+        }
+    }
 }
