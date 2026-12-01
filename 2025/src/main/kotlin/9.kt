@@ -1,6 +1,6 @@
-package de.joker.tasks.`2025`
+package com.adventofcode.year
 
-import de.joker.utils.day
+import com.adventofcode.common.utils.day
 import kotlin.math.abs
 
 data class Point2D(val x: Long, val y: Long)

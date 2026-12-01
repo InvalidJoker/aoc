@@ -1,4 +1,4 @@
-package de.joker.utils
+package com.adventofcode.common.utils
 
 import com.github.ajalt.mordant.rendering.AnsiLevel
 import com.github.ajalt.mordant.terminal.Terminal

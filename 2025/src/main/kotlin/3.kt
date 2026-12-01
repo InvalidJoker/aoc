@@ -1,6 +1,6 @@
-package de.joker.tasks.`2025`
+package com.adventofcode.year
 
-import de.joker.utils.day
+import com.adventofcode.common.utils.day
 
 fun main() = day<List<List<Int>>, Long>(2025, 3) {
     input { it.map { it.map { c -> c.digitToInt() } } }

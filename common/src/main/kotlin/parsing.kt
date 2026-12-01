@@ -1,4 +1,4 @@
-package de.joker.utils
+package com.adventofcode.common.utils
 
 import java.math.BigInteger
 import java.security.MessageDigest

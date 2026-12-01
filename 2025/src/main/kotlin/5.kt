@@ -1,6 +1,6 @@
-package de.joker.tasks.`2025`
+package com.adventofcode.year
 
-import de.joker.utils.day
+import com.adventofcode.common.utils.day
 
 fun main() = day<Pair<List<LongRange>, List<Long>>, Long>(2025, 5) {
     input {

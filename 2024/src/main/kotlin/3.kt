@@ -1,6 +1,6 @@
-package de.joker.tasks.`2024`
+package com.adventofcode.year
 
-import de.joker.utils.day
+import com.adventofcode.common.utils.day
 
 private sealed interface Instruction {
     val index: Int
