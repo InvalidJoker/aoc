@@ -19,15 +19,33 @@ fun main() = day<List<Color>, Int>(2026, 2) {
 
     part(1, 16) {
         var current = Color.RED
-        var sum = 0
+        var dist = 0
 
         it.forEach { target ->
             val diff = (target.ordinal - current.ordinal).mod(6) // mod because not negative
-            sum += if (diff == 0) 6 else diff
+            dist += if (diff == 0) 6 else diff
             current = target
         }
 
-        sum
+        dist
+    }
+
+    part(2, 25) {
+        val available = it.toMutableList()
+        var current = Color.RED
+        var dist = 0
+
+        while (available.isNotEmpty()) {
+            val next = available.maxBy { c ->
+                val d = (c.ordinal - current.ordinal).mod(6)
+                if (d == 0) 6 else d
+            }
+            available.remove(next)
+            dist += (next.ordinal - current.ordinal).mod(6).let { d -> if (d == 0) 6 else d }
+            current = next
+        }
+
+        dist
     }
 
 }
