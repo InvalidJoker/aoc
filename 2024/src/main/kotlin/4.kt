@@ -2,6 +2,8 @@ package com.adventofcode.year
 
 import com.adventofcode.common.utils.Vec
 import com.adventofcode.common.utils.day
+import com.adventofcode.common.utils.plus
+import com.adventofcode.common.utils.times
 import kotlin.collections.forEachIndexed
 
 fun main() = day<Map<Vec, Char> , Int>(2024, 4) {
@@ -18,43 +20,25 @@ fun main() = day<Map<Vec, Char> , Int>(2024, 4) {
         input.filterValues { it == 'x' }.keys.sumOf { pos ->
             dirs.count { d ->
                 "mas".withIndex().all { (i, c) ->
-                    input.isAt(Vec(pos.x + d.x * (i + 1), pos.y + d.y * (i + 1)), c)
+                    input.isAt(pos + d * (i + 1), c)
                 }
             }
         }
     }
 
-
     part(2, 9) { input ->
-        fun checkFirstArm(pos: Vec): Boolean {
-            return (input.isAt(Vec(pos.x - 1, pos.y -1), 'm') && input.isAt(Vec(pos.x + 1, pos.y + 1), 's')) ||
-                    (input.isAt(Vec(pos.x - 1, pos.y -1), 's') && input.isAt(Vec(pos.x + 1, pos.y + 1), 'm'))
-        }
+        val ms = setOf('m', 's')
 
-        fun checkSecondArm(pos: Vec): Boolean {
-            return (input.isAt(Vec(pos.x + 1, pos.y - 1), 'm') && input.isAt(Vec(pos.x - 1, pos.y + 1), 's')) ||
-                    (input.isAt(Vec(pos.x + 1, pos.y - 1), 's') && input.isAt(Vec(pos.x - 1, pos.y + 1), 'm'))
-        }
-
-
-        input.filterValues { it == 'a' }.keys.count { pos ->
-            (checkFirstArm(pos) && checkSecondArm(pos))
+        input.filterValues { it == 'a' }.keys.count { (x, y) ->
+            setOf(input[Vec(x - 1, y - 1)], input[Vec(x + 1, y + 1)]) == ms &&
+                    setOf(input[Vec(x + 1, y - 1)], input[Vec(x - 1, y + 1)]) == ms
         }
     }
 }
 
-fun generateGrid(input: List<String>): Map<Vec, Char> {
-    val grid = mutableMapOf<Vec, Char>()
-    
-    input.forEachIndexed { line, lineString ->
-        lineString.forEachIndexed { chIndex, ch ->
-            grid[Vec(chIndex, line)] = ch.lowercaseChar()
-        }
-    }
+fun generateGrid(input: List<String>): Map<Vec, Char> =
+    input.flatMapIndexed { y, line ->
+        line.mapIndexed { x, ch -> Vec(x, y) to ch.lowercaseChar() }
+    }.toMap()
 
-    return grid
-}
-
-fun Map<Vec, Char>.isAt(pos: Vec, char: Char): Boolean {
-    return this[pos] == char
-}
+fun Map<Vec, Char>.isAt(pos: Vec, char: Char) = this[pos] == char
