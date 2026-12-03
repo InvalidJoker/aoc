@@ -26,78 +26,55 @@ class Day<I, O> @PublishedApi internal constructor(val year: Int, val day: Int) 
 
     private var _mapper: ((List<String>) -> I)? = null
 
-    private var _part1: ((I) -> O)? = null
-    private var _part1Test: O? = null
-
-    private var _part2: ((I) -> O)? = null
-    private var _part2Test: O? = null
+    private val parts = arrayOfNulls<Pair<(I) -> O, O>>(2)
 
     fun part(part: Int, testValue: O, block: (I) -> O) {
-        when (part) {
-            1 -> {
-                if (_part1 != null) error("Part 1 already exists!")
-                _part1 = block
-                _part1Test = testValue
-            }
-            2 -> {
-                if (_part2 != null) error("Part 2 already exists!")
-                _part2 = block
-                _part2Test = testValue
-            }
-            else -> error("Invalid part")
-        }
+        if (part !in 1..2) error("Invalid part")
+        if (parts[part - 1] != null) error("Part $part already exists!")
+        parts[part - 1] = block to testValue
     }
 
     fun input(block: (List<String>) -> I) {
         _mapper = block
     }
 
-    private fun runPart(part: Int, block: (I) -> O, testInput: I, expected: O, input: I) {
-        val computedTest = block(testInput)
+    private fun resName(prefix: String, part: Int?) =
+        "$year/$prefix${day.toString().padStart(2, '0')}${part?.let { "_$it" } ?: ""}.txt"
+
+    private fun load(prefix: String, part: Int): I {
+        val cl = Thread.currentThread().contextClassLoader
+        val specific = resName(prefix, part)
+        val fallback = resName(prefix, null)
+        val url = cl.getResource(specific) ?: cl.getResource(fallback)
+        ?: error("Neither '$specific' nor '$fallback' found on classpath")
+        return _mapper!!(url.readText().lines())
+    }
+
+    private fun runPart(part: Int, block: (I) -> O, expected: O) {
+        val computedTest = block(load("T", part))
         if (computedTest == expected) {
             ok("Part $part test passed")
-            val result = block(input)
-            result("Part $part: $result")
+            result("Part $part: ${block(load("", part))}")
         } else {
             fail("Part $part test failed: expected $expected but got $computedTest")
         }
-
         term.println()
     }
 
+    @Suppress("UNCHECKED_CAST")
     fun run() {
-        if (_mapper == null) _mapper = { it as I } // this is really unsafe, but whatever
+        if (_mapper == null) _mapper = { it as I }
 
         info("Day $day ($year)")
         term.println()
 
-        val cl = Thread.currentThread().contextClassLoader
-
-        val inputResName = "$year/${day.toString().padStart(2, '0')}.txt"
-        val testResName = "$year/T${day.toString().padStart(2, '0')}.txt"
-
-        val inputUrl = cl.getResource(inputResName)
-            ?: error("Resource '$inputResName' not found on classpath")
-        val testUrl = cl.getResource(testResName)
-            ?: error("Resource '$testResName' not found on classpath")
-
-        val input = _mapper!!(inputUrl.readText().lines())
-        val testInput = _mapper!!(testUrl.readText().lines())
-
-        // Part 1
-        if (_part1 == null || _part1Test == null) {
-            info("Skipping Part 1")
-            term.println()
-        } else {
-            runPart(1, _part1!!, testInput, _part1Test!!, input)
-        }
-
-        // Part 2
-        if (_part2 == null || _part2Test == null) {
-            info("Skipping Part 2")
-            term.println()
-        } else {
-            runPart(2, _part2!!, testInput, _part2Test!!, input)
+        parts.forEachIndexed { i, p ->
+            if (p == null) {
+                info("Skipping Part ${i + 1}")
+                term.println()
+            } else {
+                runPart(i + 1, p.first, p.second)
+            }
         }
     }
 }
