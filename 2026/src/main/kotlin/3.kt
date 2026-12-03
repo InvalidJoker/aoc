@@ -4,35 +4,46 @@ import com.adventofcode.common.utils.CharGrid
 import com.adventofcode.common.utils.Vec
 import com.adventofcode.common.utils.day
 import com.adventofcode.common.utils.inputGrid
+import com.adventofcode.common.utils.minus
 import com.adventofcode.common.utils.plus
 
 fun main() = day<CharGrid, Int>(2026, 3) {
     inputGrid()
 
+    /*
+    OK     Part 1 test passed
+RESULT Part 1: 374
+
+OK     Part 2 test passed
+RESULT Part 2: 1920
+     */
+
     part(1, 5) { input ->
-        // find any squares & deduplicate (never a sequare double)
+        val walls = input.filterValues { it == '#' }.keys
+        val maxX = walls.maxOf { it.x }
+        val maxY = walls.maxOf { it.y }
 
-        // always 4 vecs
-        val squares = mutableSetOf<List<Vec>>()
+        fun isSquare(corner: Vec, size: Int) =
+            corner + Vec(size, 0) in walls
+                    && corner + Vec(0, size) in walls
+                    && corner + Vec(size, size) in walls
 
-        val maxDepth = input.keys.maxOf { it.y }
-        val maxWidth = input.keys.maxOf { it.x }
+        walls.sumOf { corner ->
+            val maxSize = minOf(maxX - corner.x, maxY - corner.y)
+            (1..maxSize).count { size -> isSquare(corner, size) }
+        }
+    }
+    part(2, 6) { input ->
+        val walls = input.filterValues { it == '#' }.keys
 
-        input.filter { (_, char) -> char == '#' }.forEach { (basePos, _) ->
-            for (size in 1..minOf(maxWidth, maxDepth)) {
-                val square = listOf(
-                    basePos,
-                    basePos + Vec(size, 0),
-                    basePos + Vec(0, size),
-                    basePos + Vec(size, size)
-                )
-                if (square.all { input[it] == '#' } && !squares.any { it.toSet() == square.toSet() }) {
-                    squares.add(square)
-                }
-            }
+        fun isSquare(a: Vec, b: Vec): Boolean {
+            val dx = b.x - a.x
+            val dy = b.y - a.y
+            if (dx <= 0 || dy < 0) return false
+            val turn = Vec(-dy, dx)
+            return a + turn in walls && b + turn in walls
         }
 
-        squares.size
+        walls.sumOf { a -> walls.count { b -> isSquare(a, b) } }
     }
-
 }
