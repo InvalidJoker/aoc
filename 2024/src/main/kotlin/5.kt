@@ -36,4 +36,45 @@ fun main() = day<Book, Int>(2024, 5) {
         count
     }
 
+    part(2, 123) { input ->
+        var count = 0
+
+        input.updatePages.forEach { pageNumbers ->
+            val rulesHere = input.orderingRules.filter { rule ->
+                rule.first in pageNumbers && rule.second in pageNumbers
+            }
+
+            if (rulesHere.all { (a, b) -> pageNumbers.indexOf(a) < pageNumbers.indexOf(b) }) return@forEach
+
+            val comperator = Comparator<Int> { a, b ->
+                val rulesForA = rulesHere.filter { it.first == a || it.second == a }
+                val rulesForB = rulesHere.filter { it.first == b || it.second == b }
+
+                if (rulesForA.isEmpty() && rulesForB.isEmpty()) {
+                    0
+                } else if (rulesForA.isEmpty()) {
+                    1
+                } else if (rulesForB.isEmpty()) {
+                    -1
+                } else {
+                    val aBeforeB = rulesForA.any { it.second == b }
+                    val bBeforeA = rulesForB.any { it.second == a }
+
+                    when {
+                        aBeforeB && !bBeforeA -> -1
+                        !aBeforeB && bBeforeA -> 1
+                        else -> 0
+                    }
+                }
+            }
+
+            val sorted = pageNumbers.sortedWith(comperator)
+
+            val half = sorted[sorted.size / 2]
+            count += half
+        }
+
+        count
+    }
+
 }
