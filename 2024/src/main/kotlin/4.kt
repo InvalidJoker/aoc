@@ -1,15 +1,17 @@
 package com.adventofcode.year
 
+import com.adventofcode.common.utils.CharGrid
 import com.adventofcode.common.utils.Vec
 import com.adventofcode.common.utils.day
+import com.adventofcode.common.utils.generateGrid
+import com.adventofcode.common.utils.inputGrid
+import com.adventofcode.common.utils.isAt
 import com.adventofcode.common.utils.plus
 import com.adventofcode.common.utils.times
 import kotlin.collections.forEachIndexed
 
-fun main() = day<Map<Vec, Char> , Int>(2024, 4) {
-    input {
-        generateGrid(it)
-    }
+fun main() = day<CharGrid, Int>(2024, 4) {
+    inputGrid()
 
     part(1, 18) { input ->
         val dirs = listOf(
@@ -35,10 +37,3 @@ fun main() = day<Map<Vec, Char> , Int>(2024, 4) {
         }
     }
 }
-
-fun generateGrid(input: List<String>): Map<Vec, Char> =
-    input.flatMapIndexed { y, line ->
-        line.mapIndexed { x, ch -> Vec(x, y) to ch.lowercaseChar() }
-    }.toMap()
-
-fun Map<Vec, Char>.isAt(pos: Vec, char: Char) = this[pos] == char
